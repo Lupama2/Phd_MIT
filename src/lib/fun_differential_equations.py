@@ -42,6 +42,21 @@ def shape_instability_coefficients(r, r_dot, n, f_acustic_pressure, r_dot_dot):
     return A_n, B_n
 
 
+def rayleigh_taylor_coefficients(r, r_dot_dot, A_n, B_n, mode_number):
+
+    from src.main.parameters import RHO_AGUA, KB, T_AMB, S_SUP, M_g
+
+    RHO_GAS = M_g/Vol(r)
+
+    denominator = RHO_GAS / mode_number + RHO_AGUA / (mode_number + 1)
+    liquid_weight = (RHO_AGUA / (mode_number + 1)) / denominator
+    gas_weight = (RHO_GAS / mode_number) / denominator
+
+    A_RT_n = liquid_weight * A_n - gas_weight * (mode_number - 1) * r_dot_dot / r
+    B_RT_n = liquid_weight * B_n
+
+    return A_RT_n, B_RT_n
+
 def model_derivative(t, y, acustic_pressure_args, R_0 = None):
     '''
 
@@ -74,7 +89,7 @@ def model_derivative(t, y, acustic_pressure_args, R_0 = None):
     r_dot_dot = bubble_radius_acceleration(t, r, r_dot, acustic_pressure_args, R_0=R_0)
     
 
-    #Instabilities
+    #Shape instability
     mode_numbers = (2, 3, 4, 5)
     derivatives = []
 
@@ -89,6 +104,10 @@ def model_derivative(t, y, acustic_pressure_args, R_0 = None):
         derivatives.extend((a_n_dot, a_n_dot_dot))
 
     dydt = np.array([r_dot, r_dot_dot, *derivatives])
+
+    #RT-instability
+    
+
 
     return dydt
 
