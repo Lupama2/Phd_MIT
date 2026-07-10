@@ -26,13 +26,31 @@ ACOUSTIC_AMPLITUDE = AMP_LIMITS[1]
 ACOUSTIC_FREQUENCY = FREQ_LIMITS[0]
 ACOUSTIC_PHASE = 0.0
 
+MODE_NUMBERS = (2, 3, 4, 5)
+MODE_INITIAL_AMPLITUDE = A_0
+MODE_INITIAL_VELOCITY = A_DOT_0
+
 OUTPUT_DIR = Path("data/outputs/figures")
 OUTPUT_FILE = "evolution.png"
 
 
 def solve_model() -> solve_ivp:
     acoustic_args = (ACOUSTIC_AMPLITUDE, ACOUSTIC_FREQUENCY, ACOUSTIC_PHASE)
-    initial_state = np.array([R_0, R_DOT_0, A_0, A_DOT_0], dtype=float)
+    initial_state = np.array(
+        [
+            R_0,
+            R_DOT_0,
+            MODE_INITIAL_AMPLITUDE,
+            MODE_INITIAL_VELOCITY,
+            MODE_INITIAL_AMPLITUDE,
+            MODE_INITIAL_VELOCITY,
+            MODE_INITIAL_AMPLITUDE,
+            MODE_INITIAL_VELOCITY,
+            MODE_INITIAL_AMPLITUDE,
+            MODE_INITIAL_VELOCITY,
+        ],
+        dtype=float,
+    )
 
     def rhs(t: float, y: np.ndarray) -> np.ndarray:
         return model_derivative(t, y, acoustic_args, R_0=R_0)
@@ -41,7 +59,7 @@ def solve_model() -> solve_ivp:
         rhs,
         (0.0, TIME_LIMIT),
         initial_state,
-        method="LSODA",
+        method="LSODA"
     )
 
     return solution
@@ -49,6 +67,7 @@ def solve_model() -> solve_ivp:
 
 def main() -> int:
     solution = solve_model()
+    acoustic_args = (ACOUSTIC_AMPLITUDE, ACOUSTIC_FREQUENCY, ACOUSTIC_PHASE)
 
     if not solution.success:
         print(f"Integration failed: {solution.message}")
@@ -61,6 +80,8 @@ def main() -> int:
     plot_solution(
         time_values=solution.t,
         state_values=solution.y,
+        acoustic_args=acoustic_args,
+        mode_numbers=MODE_NUMBERS,
         save_path=figure_path,
     )
 
@@ -68,7 +89,7 @@ def main() -> int:
     print("Integration completed successfully.")
     print(f"Steps computed: {solution.t.size}")
     print(f"Final time: {solution.t[-1]:.6e} s")
-    print(f"Final state [r, r_dot, a, a_dot]: {final_state}")
+    print(f"Final state [r, r_dot, a2, a2_dot, a3, a3_dot, a4, a4_dot, a5, a5_dot]: {final_state}")
     print(f"Figure saved to: {figure_path}")
     return 0
 
