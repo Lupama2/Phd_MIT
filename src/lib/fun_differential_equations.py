@@ -44,7 +44,7 @@ def shape_instability_coefficients(r, r_dot, n, f_acustic_pressure, r_dot_dot):
 
 def rayleigh_taylor_coefficients(r, r_dot_dot, A_n, B_n, mode_number):
 
-    from src.main.parameters import RHO_AGUA, KB, T_AMB, S_SUP, M_g
+    from src.main.parameters import RHO_AGUA, M_g
 
     RHO_GAS = M_g/Vol(r)
 
@@ -103,11 +103,18 @@ def model_derivative(t, y, acustic_pressure_args, R_0 = None):
         a_n_dot_dot = A_n * a_n - B_n * a_n_dot
         derivatives.extend((a_n_dot, a_n_dot_dot))
 
-    dydt = np.array([r_dot, r_dot_dot, *derivatives])
-
-    #RT-instability
+    #RT-instability:
+    #Añado RT-coefficients for mode 2 como los últimos dos elementos de la lista de derivadas
+    q_2 = y[2 + 2 * (len(mode_numbers) - 1) + 2]
+    q_2_dot = y[2 + 2 * (len(mode_numbers) - 1) + 3]
     
+    A_2, B_2 = shape_instability_coefficients(r, r_dot, 2, f_acustic_pressure, r_dot_dot)
+    A_RT_n, B_RT_n = rayleigh_taylor_coefficients(r, r_dot_dot, A_2, B_2, mode_number = 2)
 
+    q_2_dot_dot = A_RT_n * q_2 - B_RT_n * q_2_dot
+    derivatives.extend((q_2_dot, q_2_dot_dot))
+
+    dydt = np.array([r_dot, r_dot_dot, *derivatives])
 
     return dydt
 
