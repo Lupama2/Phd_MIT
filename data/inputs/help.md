@@ -1,1 +1,0 @@
-The inputs has to have the initial configuration of the program or simulation.
