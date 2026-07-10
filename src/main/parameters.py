@@ -31,7 +31,7 @@ SIGMA_DELTA = 1e-9 #[s]
 TIME_LIMIT = 500e-6#3*80e-6#1e-2 # s, Tiempo máximo de simulación
 
 #Nicolás:
-# R_0 = 5e-6 # m, Radio inicial de la burbuja
+R_0 = 3e-6 # m, Radio inicial de la burbuja
 R_DOT_0 = 0.0  # m/s, Velocidad inicial de la burbuja
 TEMPERATURE_0 = T_AMB  # K, Temperatura inicial de la burbuja
 A_0 = 5e-8#R_0/100  # m, Amplitud de inestabilidad inicial
