@@ -46,3 +46,6 @@ R_0_max = 5e-6
 a_Ar = 0.137295
 b_Ar =  3.201e-5
 GAMMA = 5/3
+
+from src.utility.math import Vol
+M_g = 39.948*1.6605*10**(-27)*(PATM + 2*S_SUP/R_0)*Vol(R_0)/(KB*T_AMB) #Masaa de Ar
