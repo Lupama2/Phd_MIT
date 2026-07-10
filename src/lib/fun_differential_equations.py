@@ -33,7 +33,7 @@ def model_derivative(t, y, acustic_pressure_args, R_0 = None):
         - a_dot_dot: Second derivative of a
     '''
 
-    r, r_dot, a, a_dot = y[0], y[1], y[2], y[3]
+    r, r_dot = y[0], y[1]
     A_acustic_pressure, f_acustic_pressure, phi_acustic_pressure = acustic_pressure_args
         
     p_g = (PATM + 2*S_SUP/R_0)*(R_0/r)**(3*GAMMA)
@@ -52,17 +52,25 @@ def model_derivative(t, y, acustic_pressure_args, R_0 = None):
     
 
     #Instabilities
-    n = 2
+    mode_numbers = (2, 3, 4, 5)
+    derivatives = []
 
-    delta = min(np.sqrt(VISCOSIDAD_K / (2*np.pi*f_acustic_pressure)), r / 2/n)
-    beta_n = (n-1)*(n+1)*(n+2)
 
-    A_n = (n-1)*r_dot_dot/r - beta_n*S_SUP/RHO_AGUA/r**3 - 2*VISCOSIDAD_K*r_dot/r**3*( (n-1)*(n+2) + 2*n*(n+2)*(n-1)*delta/r  )
-    B_n = 3*r_dot/r + 2*VISCOSIDAD_K/r**2*( (n+2)*(2*n+1) - 2*n*(n+2)**2*delta/r )
-    # Second order homogeneous ODE
-    a_dot_dot = A_n*a - B_n*a_dot  
+    for mode_index, n in enumerate(mode_numbers):
+        a_n = y[2 + 2 * mode_index]
+        a_n_dot = y[3 + 2 * mode_index]
 
-    dydt = np.array([r_dot, r_dot_dot, a_dot, a_dot_dot])
+        delta = min(np.sqrt(VISCOSIDAD_K / (2*np.pi*f_acustic_pressure)), r / 2/n)
+        beta_n = (n-1)*(n+1)*(n+2)
+
+        A_n = (n-1)*r_dot_dot/r - beta_n*S_SUP/RHO_AGUA/r**3 - 2*VISCOSIDAD_K*r_dot/r**3*( (n-1)*(n+2) + 2*n*(n+2)*(n-1)*delta/r  )
+        B_n = 3*r_dot/r + 2*VISCOSIDAD_K/r**2*( (n+2)*(2*n+1) - 2*n*(n+2)**2*delta/r )
+        # Second order homogeneous ODE
+
+        a_n_dot_dot = A_n * a_n - B_n * a_n_dot
+        derivatives.extend((a_n_dot, a_n_dot_dot))
+
+    dydt = np.array([r_dot, r_dot_dot, *derivatives])
 
     return dydt
 
