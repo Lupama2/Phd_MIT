@@ -39,7 +39,7 @@ def bubble_radius_acceleration(t, r, r_dot, acustic_pressure_args, R_0=None):
 
     return r_dot_dot
 
-
+#Paper_Lin
 def shape_instability_coefficients(r, r_dot, n, f_acustic_pressure, r_dot_dot):
 
     delta = min(np.sqrt(VISCOSIDAD_K / (2*np.pi*f_acustic_pressure)), r / 2/n)
@@ -50,6 +50,19 @@ def shape_instability_coefficients(r, r_dot, n, f_acustic_pressure, r_dot_dot):
     # Second order homogeneous ODE
 
     return A_n, B_n
+
+#Paper_RL
+# def shape_instability_coefficients(r, r_dot, n, f_acustic_pressure, r_dot_dot):
+
+#     delta = min(np.sqrt(VISCOSIDAD_K / (2*np.pi*f_acustic_pressure)), r / 2/n)
+#     beta_n = (n-1)*(n+1)*(n+2)
+
+#     A_n = (n-1)*r_dot_dot/r - beta_n*S_SUP/RHO_AGUA/r**3 - 2*VISCOSIDAD_K*r_dot/r**3*( (n-1)*(n+2) + 2*n*(n+2)*(n-1)*delta/r  )
+#     B_n = 3*r_dot/r + 2*VISCOSIDAD_K/r**2*( (n+2)*(2*n+1) - 2*n*(n+2)**2*delta/r )
+#     # Second order homogeneous ODE
+
+#     return A_n, B_n
+
 
 
 def rayleigh_taylor_coefficients(r, r_dot_dot, A_n, B_n, n, R_0=None, M_g=None):
