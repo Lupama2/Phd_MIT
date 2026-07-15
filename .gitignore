@@ -1,6 +1,10 @@
 #Outputs
 data/outputs
 
+#Some inputs
+data/inputs/puente_energy
+data/inputs/puente_phase
+
 #Vsc
 .vscode/
 
