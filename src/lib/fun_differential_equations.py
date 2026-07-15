@@ -1,3 +1,5 @@
+from functools import lru_cache
+
 import numpy as np
 
 
@@ -7,8 +9,16 @@ from src.utility.math import Vol
 from src.lib.fun_pressure import acustic_pressure
 
 
+@lru_cache(maxsize=128)
+def gas_mass(R_0):
+
+    return 39.948*1.6605*10**(-27)*(PATM + 2*S_SUP/R_0)*Vol(R_0)/(KB*T_AMB)
+
+
 def bubble_radius_acceleration(t, r, r_dot, acustic_pressure_args, R_0=None):
 
+    if R_0 is None:
+        raise ValueError("R_0 must be provided as an input of the model.")
 
     A_acustic_pressure, f_acustic_pressure, phi_acustic_pressure = acustic_pressure_args
         
@@ -35,29 +45,33 @@ def shape_instability_coefficients(r, r_dot, n, f_acustic_pressure, r_dot_dot):
     delta = min(np.sqrt(VISCOSIDAD_K / (2*np.pi*f_acustic_pressure)), r / 2/n)
     beta_n = (n-1)*(n+1)*(n+2)
 
-    A_n = (n-1)*r_dot_dot/r - beta_n*S_SUP/RHO_AGUA/r**3 - 2*VISCOSIDAD_K*r_dot/r**3*( (n-1)*(n+2) + 2*n*(n+2)*(n-1)*delta/r  )
-    B_n = 3*r_dot/r + 2*VISCOSIDAD_K/r**2*( (n+2)*(2*n+1) - 2*n*(n+2)**2*delta/r )
+    A_n = (n-1)*r_dot_dot/r - beta_n*S_SUP/RHO_AGUA/r**3 - 2*VISCOSIDAD_K*r_dot/r**3*(n-1)*( (n+1)*(n+2) - n*(n+2)/(1 + 2*delta/r)  )
+    B_n = 3*r_dot/r + 2*VISCOSIDAD_K/r**2*( -beta_n + n*(n+2)**2/(1 + 2*delta/r) )
     # Second order homogeneous ODE
 
     return A_n, B_n
 
 
-def rayleigh_taylor_coefficients(r, r_dot_dot, A_n, B_n, mode_number):
+def rayleigh_taylor_coefficients(r, r_dot_dot, A_n, B_n, n, R_0=None, M_g=None):
 
-    from src.main.parameters import RHO_AGUA, M_g
+    if M_g is None and R_0 is None:
+        raise ValueError("R_0 must be provided as an input of the model.")
+
+    if M_g is None:
+        M_g = gas_mass(R_0)
 
     RHO_GAS = M_g/Vol(r)
 
-    denominator = RHO_GAS / mode_number + RHO_AGUA / (mode_number + 1)
-    liquid_weight = (RHO_AGUA / (mode_number + 1)) / denominator
-    gas_weight = (RHO_GAS / mode_number) / denominator
+    denominator = RHO_GAS / n + RHO_AGUA / (n + 1)
+    liquid_weight = (RHO_AGUA / (n + 1)) / denominator
+    gas_weight = (RHO_GAS / n) / denominator
 
-    A_RT_n = liquid_weight * A_n - gas_weight * (mode_number - 1) * r_dot_dot / r
+    A_RT_n = liquid_weight * A_n - gas_weight * (n - 1) * r_dot_dot / r
     B_RT_n = liquid_weight * B_n
 
     return A_RT_n, B_RT_n
 
-def model_derivative(t, y, acustic_pressure_args, R_0 = None):
+def model_derivative(t, y, acustic_pressure_args, R_0 = None, M_g=None):
     '''
 
     Calculate the derivative of the system at time t given the state y and acoustic pressure parameters.
@@ -83,6 +97,9 @@ def model_derivative(t, y, acustic_pressure_args, R_0 = None):
         - a_dot_dot: Second derivative of a
     '''
 
+    if R_0 is None:
+        raise ValueError("R_0 must be provided as an input of the model.")
+
     r, r_dot = y[0], y[1]
     A_acustic_pressure, f_acustic_pressure, phi_acustic_pressure = acustic_pressure_args
 
@@ -104,15 +121,19 @@ def model_derivative(t, y, acustic_pressure_args, R_0 = None):
         derivatives.extend((a_n_dot, a_n_dot_dot))
 
     #RT-instability:
+    #Modes 2, 3, 4 y 5
     #Añado RT-coefficients for mode 2 como los últimos dos elementos de la lista de derivadas
-    q_2 = y[2 + 2 * (len(mode_numbers) - 1) + 2]
-    q_2_dot = y[2 + 2 * (len(mode_numbers) - 1) + 3]
-    
-    A_2, B_2 = shape_instability_coefficients(r, r_dot, 2, f_acustic_pressure, r_dot_dot)
-    A_RT_n, B_RT_n = rayleigh_taylor_coefficients(r, r_dot_dot, A_2, B_2, mode_number = 2)
+    q_start = 2 + 2 * len(mode_numbers)
 
-    q_2_dot_dot = A_RT_n * q_2 - B_RT_n * q_2_dot
-    derivatives.extend((q_2_dot, q_2_dot_dot))
+    for mode_index, n in enumerate(mode_numbers):
+        q_n = y[q_start + 2 * mode_index]
+        q_n_dot = y[q_start + 2 * mode_index + 1]
+
+        A_n, B_n = shape_instability_coefficients(r, r_dot, n, f_acustic_pressure, r_dot_dot)
+        A_RT_n, B_RT_n = rayleigh_taylor_coefficients(r, r_dot_dot, A_n, B_n, n=n, R_0=R_0, M_g=M_g)
+
+        q_n_dot_dot = A_RT_n * q_n - B_RT_n * q_n_dot
+        derivatives.extend((q_n_dot, q_n_dot_dot))
 
     dydt = np.array([r_dot, r_dot_dot, *derivatives])
 
