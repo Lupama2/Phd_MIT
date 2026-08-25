@@ -1,0 +1,32 @@
+Propuesta de pasantía en el exterior para Pablo Chehade
+
+Institución de destino: Plasma Science and Fusion Center (PSFC), Massachusetts Institute of Technology (MIT), Estados Unidos
+
+Investigador responsable en el exterior: Pablo Rodriguez Fernandez
+
+Fecha tentativa: entre Mayo y Junio de 2027
+
+Objetivos, pertinencia y factibilidad de la estadía
+
+Mg. Pablo Chehade está comenzando su tercer año de doctorado en física en el Instituto Balseiro bajo la dirección de Dr. Ing. Fabián Bonetto. Desarrolla sus actividades en el Laboratorio de Cavitación y Biotecnología del Centro atómico Bariloche (CAB-CNEA). Su tema de investigación es el uso de técnicas de machine learning para la búsqueda de configuraciones óptimas de presión y temperatura en cavitación. Está trabajando especialmente en el uso de Reinforcement Learning (RL) y Bayesian Optimization para la búsqueda de configuraciones paramétricas óptimas de simulaciones no lineales y detalladas de plasmas en cavitación láser y sonoluminiscencia. Esta técnica ha presentado reciente interés en varias comunidades científicas, especialmente la de física de fusión nuclear debido a que requiere menos evaluaciones que métodos convencionales de optimización
+
+Pablo ha hecho importantes progresos en su tesis. En particular, publicaciones [1] enviadas y manuscritos en camino [2], presentaciones en congresos como [3]. También ha asistido a workshops como el 11th Workshop on Collaborative Scientific Software Development- ICTP, Trieste, Italy (Nov 2024), el AI Institute for Artificial Intelligence and Fundamental Interactions (IAIFI) - NSF, Cambridge, USA (August, 2026) y, en particular, el 7th Computational Physics School for Fusion Research - MIT, Cambridge, USA (August, 2026). A raíz de este último workshop, conoció al investigador de la institución de distinto.
+
+Su trabajo tiene puntos de contacto con su director propuesto en el exterior, Pablo Rodriguez Fernandez (https://www.pablorf.com/). In his work, Pablo Rodriguez utilizes state-of-the-art machine learning techniques to solve complex physics and engineering optimization problems, and he has been leading the efforts of predicting the performance of the SPARC tokamak, poised to be the first magnetic-confinement fusion device to study net-energy plasmas. Es experto en el uso de bayesian optimization para la búsqueda de flux matching transport simulations in tokamak geometry [4,5], así como también en la optimización de densidad, temperatura, geometría y composición, para maximizar probabilidad de éxito o potencia de fusión [6,7]
+
+Sería importante para Pablo Chehade y para su grupo de trabajo poder colaborar en el desarrollo de Bayesian Optimization para optimización en reactores de fusión nuclear. Hoy el PSFC del MIT se posiciona como un polo de desarrollo de machine learning aplicado a reactores de fusión nuclear, tanto con financiamiento público como privado. Una colaboración con el Laboratorio de Cavitación y Biotecnología, ayudaría mucho.
+
+En particular, se propone estudiar en mayor detalle la técnica de Bayesian Optimization
+Aplicada al diseño experimental. Se prevé que habrá poco tiempo para realizar experimentos en SPARC, con lo cual es necesario diseñar un esquema teórico computacional para validar los modelos teóricos desarrollados en las últimas décadas, así como para construir surrogate-models para las discrepancias
+Recientemente, en [7] se han encontrado configuraciones estables operacionales para un reactor tipo ARC. Queda pendiente determinar si existe una trayectoria que permita arribar a tales configuraciones. Este es el escenario perfecto para aplicar Bayesian Optimization en un proceso de toma de decisiones
+
+Pablo Chehade cuenta con el apoyo de su director y Pablo Rodriguez Fernandez ha manifestado el interés en la realización de la pasantía, y dará su aval para la factibilidad en las fechas propuestas.
+
+Referencias
+[1] Chehade P. et al. (2026). “Stable, high-temperature acoustic sonoluminescence using learning-based control.” Physica Scripta [submitted].
+[2] Chehade P. et al. (in prep.). “Bayesian optimization of laser-induced cavitation in an acoustic field.” Target: Physical Review Letters.
+[3] Chehade P., Urdapilleta E., Bonetto F. (Nov 2025). “Temperature increase in laser-cavitation simulations via Bayesian optimization.” [Poster]. Fluid Physics & Applications, Bariloche.
+[4] Rodriguez-Fernandez, P., Howard, N. T., Saltzman, A., Kantamneni, S., Candy, J., Holland, C., ... & White, A. E. (2024). Enhancing predictive capabilities in fusion burning plasmas through surrogate-based optimization in core transport solvers. Nuclear Fusion, 64(7), 076034.
+[5] Rodriguez-Fernandez, P., Howard, N. T., Hall, J., Saltzman, A., Martin-Sanabria, A., Ho, A., ... & Snyder, P. B. (2026). Accelerating integrated modeling with surrogate-based optimization: the MAESTRO workflow. arXiv preprint arXiv:2605.07047.
+[6] Saltzman, A., Rodriguez-Fernandez, P., Body, T., Ho, A., & Howard, N. T. (2026). Impact of model uncertainty on SPARC operating scenario predictions with empirical modeling. Nuclear Fusion, 66(2), 026005.
+[7] Saltzman, A., Rodriguez-Fernandez, P., Ho, A., Snoep, G., Han, J., Hall, J., ... & Howard, N. T. (2026). Steady state, core, operational optimization of an ARC-like tokamak via plasma composition and shape. arXiv preprint arXiv:2608.10124.
