@@ -76,7 +76,7 @@ def plot_summarize(file_data, file_ps_data, file_figure_name = 'evolution_summar
     ntotal = np.zeros(len(data['tiempo']*factor_s_to_mus))
 
     for key in data.keys():
-        if key != 'tiempo' and key != 'radio' and key != 'velocidad' and key != 'aceleracion' and key != 'temperatura' and key != 'pg' and key != 'mp':
+        if key != 'tiempo' and key != 'radio' and key != 'velocidad' and key != 'aceleracion' and key != 'temperatura' and key != 'pg' and key != 'rho_gas' and key != 'mp':
             ax[4].plot(data['tiempo']*factor_s_to_mus, data[key], label = key)
             ntotal += data[key]
 

@@ -1,6 +1,7 @@
 from lib_phd_bo_puente.utility.fun_process import compile_and_execute, delete_trash_files, compile_and_execute_parallel, compile_and_execute_parallel_pruning
 
 from lib_phd_bo_puente.utility.fun_graphics import plot_summarize
+import os
 
 
 def evolution(folder_exec, control_parameters, folder_destino = ".", parallel = False, pruning = False):
@@ -30,9 +31,9 @@ def evolution(folder_exec, control_parameters, folder_destino = ".", parallel = 
     delete_trash_files(folder_destino)
 
     #Grafico
-    file_data = folder_destino + r"res6.dat"
-    file_ps_data = folder_destino + r"res9.dat"
-    plot_summarize(file_data, file_ps_data, file_figure_name=folder_destino + r"\\evolution_summarize.png")
+    file_data = os.path.join(folder_destino, "res6.dat")
+    file_ps_data = os.path.join(folder_destino, "res9.dat")
+    plot_summarize(file_data, file_ps_data, file_figure_name=os.path.join(folder_destino, "evolution_summarize.png"))
 
 
     return folder_destino

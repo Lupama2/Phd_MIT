@@ -1,4 +1,5 @@
 #include <math.h>
+#include <algorithm>
 #include <array>
 #include <vector>
 #include "variables.h"
@@ -843,7 +844,7 @@ std::array<dbl_t, 3> pressure_wave(dbl_t t, dbl_t r, const std::vector<dbl_t> &a
                           const std::vector<dbl_t> &freq_list,
                           dbl_t f_default, dbl_t fi){
     // Devuelve la presion acustica usando amplitud y frecuencia por ciclo.
-    // Ciclo k usa amp_list[k] y f_list[k] (si falta alguno, se repite el ultimo disponible).
+    // Ciclo k usa amp_list[k] y f_list[k]. La secuencia completa se repite.
 
     if (amp_list.empty() && freq_list.empty() && f_default <= 0.0) {
         return {0.0, 0.0, f_default};
@@ -852,6 +853,10 @@ std::array<dbl_t, 3> pressure_wave(dbl_t t, dbl_t r, const std::vector<dbl_t> &a
     (void)r;
 
     const dbl_t t_non_neg = (t < 0.0) ? 0.0 : t;
+    const std::size_t n_cycles = std::max<std::size_t>(
+        std::max<std::size_t>(amp_list.size(), freq_list.size()),
+        1
+    );
 
     auto freq_for_cycle = [&](std::size_t idx)->dbl_t{
         if (!freq_list.empty()) {
@@ -860,32 +865,38 @@ std::array<dbl_t, 3> pressure_wave(dbl_t t, dbl_t r, const std::vector<dbl_t> &a
         return f_default;
     };
 
-    std::size_t cycle_idx = 0;
-    dbl_t t_left = t_non_neg;
-    while (true) {
+    auto amp_for_cycle = [&](std::size_t idx)->dbl_t{
+        if (!amp_list.empty()) {
+            return amp_list[ (idx < amp_list.size()) ? idx : amp_list.size() - 1 ];
+        }
+        return 0.0;
+    };
+
+    dbl_t sequence_period = 0.0;
+    for (std::size_t cycle_idx = 0; cycle_idx < n_cycles; cycle_idx++) {
         dbl_t f_cycle = freq_for_cycle(cycle_idx);
         if (f_cycle <= 0.0) {
             return {0.0, 0.0, f_cycle};
         }
+        sequence_period += 1.0 / f_cycle;
+    }
+
+    dbl_t t_left = fmod(t_non_neg, sequence_period);
+    for (std::size_t cycle_idx = 0; cycle_idx < n_cycles; cycle_idx++) {
+        dbl_t f_cycle = freq_for_cycle(cycle_idx);
         dbl_t period = 1.0 / f_cycle;
         if (t_left < period) {
-            // estamos dentro de este ciclo
-            dbl_t current_amp = 0.0;
-            if (!amp_list.empty()) {
-                current_amp = amp_list[ (cycle_idx < amp_list.size()) ? cycle_idx : amp_list.size() - 1 ];
-            }
+            dbl_t current_amp = amp_for_cycle(cycle_idx);
             dbl_t w = 2.0*3.14159*f_cycle;
             return {current_amp*sin(w*t_left - fi), current_amp, f_cycle};
         }
 
-        // avanzamos un ciclo
         t_left -= period;
-        // Si ya estamos en el ultimo elemento disponible y no hay mas amplitudes/frecuencias, nos quedamos ahi
-        std::size_t next_idx = cycle_idx + 1;
-        if (amp_list.size() <= 1 && freq_list.size() <= 1) {
-            // listas unitarias: no hace falta avanzar el indice
-            continue;
-        }
-        cycle_idx = next_idx;
     }
+
+    std::size_t cycle_idx = n_cycles - 1;
+    dbl_t f_cycle = freq_for_cycle(cycle_idx);
+    dbl_t current_amp = amp_for_cycle(cycle_idx);
+    dbl_t w = 2.0*3.14159*f_cycle;
+    return {current_amp*sin(w*(1.0 / f_cycle) - fi), current_amp, f_cycle};
 }

@@ -31,12 +31,16 @@ SIGMA_DELTA = 1e-9 #[s]
 TIME_LIMIT = 500e-6#3*80e-6#1e-2 # s, Tiempo máximo de simulación
 
 #Nicolás:
-R_0 = 2.5e-6 # m, Radio inicial de la burbuja
+# R_0 = 2.5e-6 # m, Radio inicial de la burbuja
 R_DOT_0 = 0.0  # m/s, Velocidad inicial de la burbuja
 TEMPERATURE_0 = T_AMB  # K, Temperatura inicial de la burbuja
-A_0 = 5e-8#R_0/100  # m, Amplitud de inestabilidad inicial
+# A_0 is now calculated as 1% of the initial radius in each simulation.
+# A_0 = 5e-8#R_0/100  # m, Amplitud de inestabilidad inicial
 A_DOT_0 = 0.0  # m/s, Velocidad de inestabilidad inicial
-J_BUBBLES = 5
+
+A_modes = [2, 3]
+Q_modes = [2, 3]
+
 
 #Variabilidad porcentual en las condiciones iniciales (1 = 100%). Initial conditions will be randomly generated in the range [value - value * sigma, value + value * sigma]
 # sigma_R = 0.  # Variabilidad en el radio. A IMPLEMENTAR != 0
@@ -49,4 +53,5 @@ b_Ar =  3.201e-5
 GAMMA = 5/3
 
 from src.utility.math import Vol
-M_g = 39.948*1.6605*10**(-27)*(PATM + 2*S_SUP/R_0)*Vol(R_0)/(KB*T_AMB) #Masaa de Ar
+# M_g is now calculated from the R_0 input in fun_differential_equations.py.
+# M_g = 39.948*1.6605*10**(-27)*(PATM + 2*S_SUP/R_0)*Vol(R_0)/(KB*T_AMB) #Masaa de Ar

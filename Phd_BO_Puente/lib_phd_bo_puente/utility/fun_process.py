@@ -9,7 +9,18 @@ import glob
 import shutil
 import subprocess
 import time
-import psutil
+
+
+def pablito_executable(folder_exec):
+
+    exe_path = os.path.join(folder_exec, "pablito")
+    exe_path_windows = exe_path + ".exe"
+
+    if os.path.exists(exe_path_windows):
+        return exe_path_windows
+
+    return exe_path
+
 
 def modify_file(filename, old_line, new_line):
     """
@@ -88,10 +99,11 @@ def move_folders(origen, destino):
 def compile_and_execute(folder_exec, json_file, outdir, prefix):
 
     try:
-        print(f"{folder_exec}/pablito", json_file, outdir, prefix)
+        exe_path = pablito_executable(folder_exec)
+        print(exe_path, json_file, outdir, prefix)
 
         subprocess.run(
-        [f"{folder_exec}/pablito", json_file, outdir, prefix],
+        [exe_path, json_file, outdir, prefix],
         check=True
     )
     except subprocess.CalledProcessError as e:
@@ -106,7 +118,7 @@ def compile_and_execute(folder_exec, json_file, outdir, prefix):
 
 def compile_and_execute_parallel(folder_exec, json_file, outdir, prefix):
 
-    exe_path = f"{folder_exec}/pablito"
+    exe_path = pablito_executable(folder_exec)
 
     try:
         print(exe_path, json_file, outdir, prefix)
@@ -128,7 +140,7 @@ def compile_and_execute_parallel_pruning(folder_exec, json_file, outdir, prefix)
     import os
     from math import inf, isfinite
 
-    exe_path = os.path.join(folder_exec, "pablito")
+    exe_path = pablito_executable(folder_exec)
     output_file = os.path.join(outdir, "res6.dat")
 
     # Remove old file from previous runs

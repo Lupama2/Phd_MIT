@@ -255,7 +255,7 @@ int main(int argc, char* argv[]){
     dbl_t v, V, np, ntot, ngas;
     dbl_t k;
     dbl_t landa, M, m, qpp;
-    //dbl_t rog;
+    dbl_t rog;
 
     dbl_t Xi,lth;
     int icont,nsal_counter;
@@ -469,7 +469,7 @@ int main(int argc, char* argv[]){
     }
 
     out6<<"tiempo"<<" "<<"radio"<<" "<<"velocidad"<<" "<<"aceleracion"<<" "<<"temperatura"<<" "<<
-          "pg"<<" "<<"nH2"<<" "<<"nH"<<" "<<"nO"<<" "<<"nO2"<<" "<<"nOH"<<" "<<"nH2O"<<" "<<"nN"<<" "<<"nNH"
+          "pg"<<" "<<"rho_gas"<<" "<<"nH2"<<" "<<"nH"<<" "<<"nO"<<" "<<"nO2"<<" "<<"nOH"<<" "<<"nH2O"<<" "<<"nN"<<" "<<"nNH"
        <<" "<<"nNH2"<<" "<<"nNH3"<<" "<<"nN2H"<<" "<<"nNO"<<" "<<"nNO2"<<" "<<"nN2O"<<" "<<"nHNO"<<" "<<"nN2"
       <<" "<<"nAr"<<" "<<"nH2O2"<<" "<<"nHO2"<<" "<<"mp"
      <<" "<<endl;
@@ -560,7 +560,7 @@ int main(int argc, char* argv[]){
         //************************************************************************
 
 
-        // rog=M/V;
+        rog=M/V;
 
         /*ntot=0.0;
         icont=1;
@@ -677,6 +677,7 @@ int main(int argc, char* argv[]){
                  << (double) dydx[2] << " "      // aceleracion
                  << (double) y[3] << " "         // temperatura
                  << (double) pg << " "           // pg
+                 << (double) rog << " "          // rho_gas
                  << (double) y[Nvar2+1] << " "   // nH2
                  << (double) y[Nvar2+2] << " "   // nH
                  << (double) y[Nvar2+3] << " "   // nO
